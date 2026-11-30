@@ -10,7 +10,7 @@ let stored={};
 try{stored=JSON.parse(localStorage.getItem('classframe.preferences')||'{}')||{}}catch{}
 export const prefs={klass:'9A',lang:'en',theme:'system',view:matchMedia('(max-width:700px)').matches?'daily':'weekly',teacher:false,room:false,category:false,...stored};
 if(!CLASSES.includes(prefs.klass))prefs.klass='9A';
-export const savePrefs=()=>{localStorage.setItem('classframe.preferences',JSON.stringify(prefs));document.documentElement.dataset.theme=prefs.theme;document.documentElement.lang=prefs.lang};
+export const savePrefs=()=>{try{localStorage.setItem('classframe.preferences',JSON.stringify(prefs))}catch{}document.documentElement.dataset.theme=prefs.theme;document.documentElement.lang=prefs.lang};
 export const T=(en,mn)=>prefs.lang==='mn'?mn:en;
 export const dayLabel=i=>prefs.lang==='mn'?['Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба','Ням'][i]:[...DAYS,'Saturday','Sunday'][i];
 const translations={Health:'Эрүүл мэнд',Business:'Бизнес',Art:'Урлаг','Mongolian language':'Монгол хэл','History social science':'Түүх, нийгмийн ухаан','Geography':'Газар зүй','English language':'Англи хэл','Chinese language':'Хятад хэл','Japanese language':'Япон хэл','Art design':'Урлаг, дизайн','Physical education':'Биеийн тамир','Business studies':'Бизнес судлал','Music':'Хөгжим','ICT':'МХТ','Mathematics':'Математик','Chemistry':'Хими','Physics':'Физик','Biology':'Биологи'};

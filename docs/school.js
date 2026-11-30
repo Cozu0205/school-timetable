@@ -1,6 +1,6 @@
 import {curriculumSubject} from './public-schema.js';
 import {icon} from './icons.js';
-import {CLASSES,DAYS,classDay,schoolClock,live} from './model.js';
+import {CLASSES,DAYS,classDay,schoolClock,live} from './public-model.js';
 import {publicSubjects,validatePublic} from './public-schema.js';
 import {$,control,esc,prefs,savePrefs,T,dayLabel,category,tone,iconText,btn,options,label,modal,close,toast,bind} from './ui.js';
 
@@ -19,9 +19,9 @@ const lessonName=c=>['CT','ASC','Mentoring'].includes(c.category)?category(c.cat
 function lessonNames(slot){return [...new Set(slot.lessons.map(lessonName))].join(' / ')}
 function header(){
   $('bar').innerHTML='<div class="shell nav"><a id="brand" href="#schedule"><img src="./assets/brand.svg" alt="">Classframe</a><nav aria-label="'+T('Main navigation','Үндсэн цэс')+'">'+
-    '<span class="navlink on">'+iconText('calendar',T('Timetable','Хуваарь'))+'</span></nav>'+
+    '<span class="navlink on">'+iconText('calendar',T('Timetable','Хуваарь'))+'</span><button id="libraryNav" class="navlink">'+iconText('book',T('My timetables','Миний хуваарь'))+'</button></nav>'+
     '<button class="btn settings" id="settings" aria-label="'+T('Settings','Тохиргоо')+'">'+settingIcon+'<span>'+T('Settings','Тохиргоо')+'</span></button></div>';
-  bind('settings',settings);bind('brand',()=>window.scrollTo(0,0));
+  bind('libraryNav',()=>location.assign('?library'));bind('settings',settings);bind('brand',()=>window.scrollTo(0,0));
   $('footer').innerHTML='<span>'+school()+'</span><span>'+T('Asia/Ulaanbaatar · UTC+8','Ази/Улаанбаатар · UTC+8')+'</span>';
 }
 let loading=false,lastPayload='';
@@ -60,13 +60,13 @@ function schedule(){
   $('main').onclick=null;
   const weekly=prefs.view==='weekly';
   $('main').innerHTML='<div class="intro"><div><div class="schoolname">'+icon('cap')+school()+'</div><h1>'+T('Class '+esc(prefs.klass)+' timetable',esc(prefs.klass)+' ангийн хуваарь')+'</h1><div class="meta">'+icon('calendar')+esc(v.year)+' <i></i> '+esc(suffix())+' <i></i> '+T('Edition ','Хувилбар ')+esc(v.edition.slice(0,8))+'</div></div><div class="introactions">'+
-  label(T('Class','Анги'),'<select id="classSelect">'+options(CLASSES,prefs.klass,x=>T('Class ','Анги ')+x)+'</select>')+
+  btn('newTimetable',T('Create timetable','Хуваарь үүсгэх'),'plus',true)+label(T('Class','Анги'),'<select id="classSelect">'+options(CLASSES,prefs.klass,x=>T('Class ','Анги ')+x)+'</select>')+
   '<button class="btn print" id="print">'+printIcon+T('Print','Хэвлэх')+'</button></div></div><section class="now" id="now" aria-label="'+T('Current school status','Одоогийн төлөв')+'"></section>'+
   '<section class="sheet"><div class="sheethead"><h2>'+T(weekly?'Weekly schedule':'Daily schedule',weekly?'Долоо хоногийн хуваарь':'Өдрийн хуваарь')+'</h2><div class="tools"><div class="switch"><button id="weekly" aria-pressed="'+weekly+'">'+iconText('calendar',T('Week','Долоо хоног'))+'</button><button id="daily" aria-pressed="'+!weekly+'">'+iconText('layout',T('Day','Өдөр'))+'</button></div>'+btn('today',T('Today','Өнөөдөр'))+'</div></div><div id="dayTabs"></div><div class="scroll" id="grid"></div></section><div class="legend" id="legend"></div>';
   $('classSelect').onchange=e=>{prefs.klass=control('classSelect').value;savePrefs();schedule()};
   for(const id of ['weekly','daily'])bind(id,()=>{prefs.view=id;savePrefs();schedule()});
   bind('today',()=>{const s=schoolClock();if(s.day>4){toast(T('No school today. Showing Monday.','Өнөөдөр амралтын өдөр. Даваа гарагийг харуулав.'));selectedDay=0}else selectedDay=s.day;prefs.view='daily';savePrefs();schedule()});
-  bind('print',()=>window.print());
+  bind('newTimetable',()=>location.assign('?new'));bind('print',()=>window.print());
   if(!weekly){$('dayTabs').innerHTML='<div class="daytabs">'+DAYS.map((_,i)=>'<button data-day="'+i+'" aria-label="'+dayLabel(i)+'" aria-pressed="'+(i===selectedDay)+'"><span class="daylong">'+dayLabel(i)+'</span><span class="dayshort">'+dayLabel(i).slice(0,3)+'</span></button>').join('')+'</div>';$('dayTabs').onclick=e=>{const b=e.target instanceof Element && e.target.closest('[data-day]');if(b instanceof HTMLButtonElement){selectedDay=Number(b.dataset.day);schedule()}}}
   updateTime();
 }
@@ -115,7 +115,7 @@ function details(day,id){
   const slot=classDay(v,day,prefs.klass).find(p=>p.id===id);
   const evidence=slot.lessons.map(c=>'<article class="detail"><span class="key">'+catDot(c.category)+esc(category(c.category))+'</span><h3>'+esc(lessonName(c))+'</h3><dl>'+
     [[T('Subject','Хичээл'),curriculumSubject(c.category,subject(c.subject))],[T('Classes','Ангиуд'),c.classes.join(' + ')],[T('Verification','Нягтлалт'),T('Verified','Нягталсан')]].map(([k,val])=>'<dt>'+esc(k)+'</dt><dd>'+esc(val)+'</dd>').join('')+'</dl></article>').join('');
-  modal(dayLabel(day)+' · '+T('Period ','Цаг ')+id,'<p>'+esc(slot.start+'–'+slot.end)+' · '+esc(prefs.klass)+'</p>'+(slot.type==='lunch'&&slot.uncertain?'<p class="notice">'+T('Lunch takes priority. Review the conflicting source assignment.','Үдийн завсарлага давуу. Давхардсан бичлэгийг нягтална уу.')+'</p>':'')+evidence+(slot.uncertain?'<p class="notice">'+T('Some assignments are awaiting administrator verification.','Зарим хичээлийг админ нягталж байна.')+'</p>':''));
+  modal(dayLabel(day)+' · '+T('Period ','Цаг ')+id,'<p>'+esc(slot.start+'–'+slot.end)+' · '+esc(prefs.klass)+'</p>'+(slot.type==='lunch'&&slot.uncertain?'<p class="notice">'+T('Lunch takes priority. Review the conflicting source assignment.','Үдийн завсарлага давуу. Давхардсан бичлэгийг нягтална уу.')+'</p>':'')+evidence+(slot.uncertain?'<p class="notice">'+T('Some assignments still need verification.','Зарим хичээлийг нягтлах шаардлагатай.')+'</p>':''));
 }
 function settings(){
   const field=(key,title,values,labels)=>label(title,'<select id="pref-'+key+'">'+options(values,prefs[key],x=>labels[values.indexOf(x)])+'</select>');
@@ -128,6 +128,6 @@ function settings(){
 $('close').onclick=close;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();updateTime()}});
 window.addEventListener('online',refresh);
-savePrefs();refresh();
+savePrefs();header();refresh();
 setInterval(()=>{if(!document.hidden)refresh()},60000);
 setInterval(updateTime,30000);
