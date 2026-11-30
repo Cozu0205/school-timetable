@@ -1,25 +1,20 @@
 # New Beginning International School timetable
 
-The student site loads the published weekly timetable from `docs/timetable.json`. It opens on class 9A. Each device stores its own display preferences. Open pages check for updates every minute while visible and when brought back into view.
+Open the [school timetable](https://cozu0205.github.io/school-timetable/) to view the shared school schedule or build a personal timetable. Choose **Create timetable** to start a new scan. **My timetables** opens the library on this browser and device.
 
-## Preview on this computer
+## Generate a timetable
 
-From this repository, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. Open `http://127.0.0.1:8000/`. Stop the preview with Ctrl+C.
+1. Enter a version name, academic year and term. Choose a clear JPEG, PNG or WebP photo of the numbered teacher list. Each image can be up to 16 MiB and 32 megapixels.
+2. Outline the numbered rows, names and subjects. Exclude the column headings. Check the grid lines, then choose **Read selected cells**.
+3. Correct teacher rows and choose **Confirm teacher database**. Each new timetable starts with an empty roster.
+4. Choose a photo for each weekday. **Use teacher photo** reuses the first image for Monday. Check the crop, row lines and printed period times. Review uncertain readings against the original.
+5. Review all five days, then choose **Save and activate**. Use the class selector for grades 6–12, sections A and B.
+6. Use **Library** to reopen, edit, rename, back up or delete personal versions. **View school timetable** opens the shared default.
 
-## Publish after approval
+Recognition runs on the device with bundled English and Mongolian OCR models. Small subscripts, shadows and faint grid lines can need correction. Original photos, drafts and corrections stay in the browser’s IndexedDB. People sharing a browser profile share that library. Clearing site data or using private browsing can erase it. **Private backup** downloads a JSON file containing the photos and personal schedule. Use **Import backup** to restore it on another device.
 
-Use a new public GitHub Free repository for this student package. Push this repository to its main branch. In **Settings → Pages → Build and deployment**, choose **Deploy from a branch**, **main**, and **/docs**. Select **Save**. GitHub provides the public website address in **Settings → Pages**. The repository owner controls publication through GitHub permissions.
+## Hosting and preview
 
-## Update the timetable
+GitHub Pages serves the static files in **main /docs** at the existing address. No API key, account, database or payment is needed to use the generator. GitHub automatically redeploys changes to the publishing branch. The shared default is **docs/timetable.json**. Personal saves and imports never write to this file.
 
-From the private administrator application, export the reviewed student timetable. Keep the downloaded export outside this repository. With Node.js 22.12 or newer, run the following inside this repository. Replace the example file path with the downloaded file.
-
-```sh
-node update.mjs "/path/to/timetable.json"
-git diff --stat
-git add docs/timetable.json
-git commit -m "Publish reviewed school timetable"
-git push origin main
-```
-
-GitHub Pages redeploys the updated branch. Share the same Pages address after each update. The build packages plain static files. OCR, private backups and original photos belong in the private administrator application.
+For local preview, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open `http://127.0.0.1:8000/`. Keep the same browser and address to revisit saved timetables.

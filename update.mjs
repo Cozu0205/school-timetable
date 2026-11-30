@@ -1,4 +1,4 @@
-// Validate an administrator's student export before it enters the public repository.
+// Validate a reviewed school default export before it enters the public repository.
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {validatePublic} from './docs/public-schema.js';
 const [input,...extra]=process.argv.slice(2);
