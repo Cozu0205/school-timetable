@@ -22,6 +22,7 @@ async function transaction(stores,mode,run) {
   });
 }
 export const read=(name,key)=>transaction([name],'readonly',(s,done)=>{const r=s(name).get(key);r.onsuccess=()=>done(r.result)});
+export const count=name=>transaction([name],'readonly',(s,done)=>{const r=s(name).count();r.onsuccess=()=>done(r.result)});
 export const list=(name)=>transaction([name],'readonly',(s,done)=>{const r=s(name).getAll();r.onsuccess=()=>done(r.result)});
 export function photoURL(value) {
   if (/^school-photo-[0-4]$/.test(value)) return './photos/'+value.slice(-1)+'.jpg';
