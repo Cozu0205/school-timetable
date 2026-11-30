@@ -1,0 +1,5 @@
+Mongolian recognition model: Tesseract, mon.traineddata (4.0.0_best_int).
+Packaged by @tesseract.js-data/mon 1.0.0 (MIT).
+https://github.com/naptha/tessdata
+Upstream trained model: https://github.com/tesseract-ocr/tessdata_best (Apache 2.0).
+See Core-LICENSE.txt for the Apache License.
